@@ -1,0 +1,816 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8A6A1E;
+  --royal:#0A0A0A;--royal-2:#141414;--royal-3:#1E1E1E;--royal-4:#2A2A2A;--royal-5:#363636;
+  --text-main:#F0E6C8;--text-muted:#A89060;--text-dim:#6A5A3A;
+  --error:#e05555;--error-bg:rgba(224,85,85,0.08);
+}
+body,div,span,button,input,select,textarea{font-family:var(--font-sans,'Segoe UI',sans-serif);}
+.app{background:var(--royal);min-height:600px;color:var(--text-main);}
+.page{display:none;}.page.active{display:block;}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;height:58px;background:var(--royal-2);border-bottom:0.5px solid var(--gold-dark);position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-text{font-size:18px;font-weight:500;color:var(--gold);}
+.logo-sub{font-size:10px;color:var(--text-muted);}
+.nav-search{display:flex;align-items:center;gap:7px;background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:22px;padding:6px 14px;flex:1;max-width:300px;margin:0 1rem;}
+.nav-search:focus-within{border-color:var(--gold-dark);}
+.nav-search input{border:none;background:transparent;outline:none;font-size:13px;color:var(--text-main);width:100%;}
+.nav-search input::placeholder{color:var(--text-dim);}
+.nav-actions{display:flex;gap:7px;align-items:center;}
+.btn-ghost{font-size:12px;padding:6px 13px;border:0.5px solid var(--royal-5);border-radius:7px;cursor:pointer;background:transparent;color:var(--text-muted);}
+.btn-ghost:hover{border-color:var(--gold-dark);color:var(--gold);}
+.btn-gold{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--royal);border:none;border-radius:7px;padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.btn-gold:hover{filter:brightness(1.1);}
+.gold-divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold-dark),var(--gold),var(--gold-dark),transparent);}
+.tabs{display:flex;padding:0 1.25rem;background:var(--royal-2);border-bottom:0.5px solid var(--royal-4);overflow-x:auto;}
+.tab{padding:10px 16px;font-size:12px;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;}
+.tab:hover{color:var(--gold-light);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:500;}
+.hero{padding:3rem 1.25rem 2.5rem;text-align:center;background:var(--royal-2);position:relative;overflow:hidden;}
+.hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:250px;background:radial-gradient(ellipse,rgba(201,168,76,0.07) 0%,transparent 70%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,0.1);border:0.5px solid var(--gold-dark);color:var(--gold-light);font-size:11px;padding:4px 12px;border-radius:20px;margin-bottom:1rem;}
+.hero h1{font-size:32px;font-weight:500;line-height:1.2;margin-bottom:.75rem;}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14px;color:var(--text-muted);margin-bottom:1.5rem;line-height:1.6;}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.hero-btn-main{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--royal);border:none;border-radius:9px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;}
+.hero-btn-sec{background:transparent;color:var(--gold);border:0.5px solid var(--gold-dark);border-radius:9px;padding:10px 24px;font-size:13px;cursor:pointer;}
+.hero-stats{display:flex;gap:1.5rem;justify-content:center;margin-top:2rem;flex-wrap:wrap;}
+.hero-stat-num{font-size:20px;font-weight:500;color:var(--gold);}
+.hero-stat-label{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.hero-wave{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold-dark),var(--gold),var(--gold-light),var(--gold),var(--gold-dark),transparent);}
+.section{padding:2rem 1.25rem;background:var(--royal);}
+.section-alt{background:var(--royal-2);}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+.section-title{font-size:17px;font-weight:500;color:var(--text-main);}
+.section-title span{color:var(--gold);margin-right:6px;}
+.see-all{font-size:12px;color:var(--gold);cursor:pointer;border:none;background:transparent;}
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;}
+.cat-card{background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:11px;padding:1rem .75rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;}
+.cat-card:hover{border-color:var(--gold-dark);background:var(--royal-4);}
+.cat-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:20px;border:0.5px solid var(--gold-dark);background:rgba(201,168,76,0.08);}
+.cat-name{font-size:12px;font-weight:500;color:var(--text-main);}
+.cat-name-en{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.cat-count{font-size:10px;color:var(--gold-dark);margin-top:3px;}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:13px;}
+.empty-state{grid-column:1/-1;text-align:center;padding:3rem 1rem;}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-state p{font-size:14px;color:var(--text-muted);margin-bottom:16px;}
+.prod-card{background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:11px;overflow:hidden;cursor:pointer;transition:border-color .2s;}
+.prod-card:hover{border-color:var(--gold-dark);}
+.prod-img{height:155px;display:flex;align-items:center;justify-content:center;background:var(--royal-4);position:relative;overflow:hidden;}
+.prod-img img{width:100%;height:100%;object-fit:cover;}
+.prod-img canvas{width:100%;height:100%;}
+.prod-badge-pos{position:absolute;top:7px;right:7px;font-size:10px;padding:2px 7px;border-radius:20px;z-index:2;}
+.badge-new{background:rgba(201,168,76,0.15);color:var(--gold);border:0.5px solid var(--gold-dark);}
+.badge-used{background:rgba(107,85,48,0.2);color:var(--text-muted);}
+.prod-body{padding:10px;}
+.prod-title{font-size:13px;font-weight:500;color:var(--text-main);margin-bottom:2px;}
+.prod-en{font-size:10px;color:var(--text-dim);margin-bottom:7px;}
+.prod-price{font-size:15px;font-weight:500;color:var(--gold);}
+.prod-price span{font-size:10px;color:var(--text-muted);font-weight:400;}
+.prod-meta{display:flex;justify-content:space-between;align-items:center;margin-top:7px;}
+.prod-loc{font-size:10px;color:var(--text-muted);display:flex;align-items:center;gap:2px;}
+.fav-btn{width:24px;height:24px;border-radius:50%;border:0.5px solid var(--royal-5);background:var(--royal-2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:var(--text-muted);}
+.fav-btn:hover{color:var(--gold);border-color:var(--gold-dark);}
+.sell-banner{background:linear-gradient(135deg,var(--royal-3),rgba(201,168,76,0.08));border:0.5px solid var(--gold-dark);border-radius:11px;padding:1.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.sell-text h3{font-size:17px;font-weight:500;color:var(--text-main);margin-bottom:5px;}
+.sell-text p{font-size:12px;color:var(--text-muted);}
+
+/* DETAIL */
+.back-btn{display:flex;align-items:center;gap:6px;background:transparent;border:0.5px solid var(--royal-5);border-radius:7px;padding:7px 13px;font-size:12px;color:var(--text-muted);cursor:pointer;margin:1rem 1.25rem;width:fit-content;}
+.back-btn:hover{border-color:var(--gold-dark);color:var(--gold);}
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;padding:0 1.25rem 2rem;align-items:start;}
+@media(max-width:580px){.detail-layout{grid-template-columns:1fr;}}
+.detail-gallery{display:flex;flex-direction:column;gap:8px;}
+.main-img{width:100%;aspect-ratio:4/3;border-radius:12px;background:var(--royal-3);border:0.5px solid var(--royal-5);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.main-img img{width:100%;height:100%;object-fit:cover;}
+.main-img canvas{width:100%;height:100%;}
+.thumb-row{display:flex;gap:7px;flex-wrap:wrap;}
+.thumb{width:58px;height:50px;border-radius:7px;border:0.5px solid var(--royal-5);background:var(--royal-4);cursor:pointer;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.thumb:hover,.thumb.active{border-color:var(--gold);}
+.thumb img{width:100%;height:100%;object-fit:cover;}
+.detail-info{display:flex;flex-direction:column;gap:12px;}
+.detail-cat-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,0.1);border:0.5px solid var(--gold-dark);color:var(--gold-light);font-size:11px;padding:3px 10px;border-radius:20px;width:fit-content;}
+.detail-title{font-size:22px;font-weight:500;color:var(--text-main);line-height:1.3;}
+.detail-price{font-size:28px;font-weight:500;color:var(--gold);}
+.detail-price span{font-size:13px;color:var(--text-muted);font-weight:400;}
+.detail-meta-row{display:flex;gap:10px;flex-wrap:wrap;}
+.meta-chip{display:flex;align-items:center;gap:5px;background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--text-muted);}
+.detail-desc{font-size:13px;color:var(--text-muted);line-height:1.7;background:var(--royal-3);border-radius:9px;padding:12px;}
+.specs-box{background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:11px;overflow:hidden;}
+.specs-title{font-size:13px;font-weight:500;color:var(--gold);padding:10px 14px;border-bottom:0.5px solid var(--royal-5);display:flex;align-items:center;gap:6px;}
+.spec-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:0.5px solid var(--royal-4);}
+.spec-row:last-child{border-bottom:none;}
+.spec-label{font-size:12px;color:var(--text-muted);}
+.spec-val{font-size:12px;color:var(--text-main);font-weight:500;}
+.seller-box{background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:11px;padding:14px;}
+.seller-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.seller-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--royal);font-weight:500;flex-shrink:0;}
+.seller-name{font-size:14px;font-weight:500;color:var(--text-main);}
+.seller-since{font-size:11px;color:var(--text-muted);}
+.phone-display{background:var(--royal-4);border-radius:7px;padding:8px 12px;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.contact-btns{display:flex;gap:8px;}
+.btn-whatsapp{flex:1;background:#25D366;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s;}
+.btn-whatsapp:hover{background:#1ebe5d;}
+.btn-call{flex:1;background:var(--royal-4);color:var(--text-main);border:0.5px solid var(--royal-5);border-radius:8px;padding:10px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-call:hover{border-color:var(--gold-dark);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--royal-2);border:0.5px solid var(--gold-dark);border-radius:13px;padding:1.5rem;width:92%;max-width:480px;position:relative;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:500;color:var(--gold);margin-bottom:1.1rem;display:flex;align-items:center;gap:7px;}
+.modal-close-btn{position:absolute;top:.9rem;left:.9rem;background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:6px;cursor:pointer;padding:4px 7px;color:var(--text-muted);}
+.form-group{margin-bottom:11px;}
+.form-group label{font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;}
+.form-group label .req{color:var(--error);margin-right:2px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:7px;padding:8px 11px;font-size:13px;color:var(--text-main);outline:none;transition:border-color .15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold-dark);}
+.form-group input.error,.form-group select.error,.form-group textarea.error,.phone-error{border-color:var(--error)!important;background:var(--error-bg);}
+.form-group .err-msg{font-size:11px;color:var(--error);margin-top:4px;display:none;}
+.form-group .err-msg.show{display:block;}
+.form-group select option{background:var(--royal-3);color:var(--text-main);}
+.form-group textarea{min-height:70px;resize:vertical;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:1.1rem;}
+.btn-cancel{background:transparent;color:var(--text-muted);border:0.5px solid var(--royal-5);border-radius:7px;padding:7px 16px;font-size:12px;cursor:pointer;}
+.phone-input-wrap{display:flex;gap:7px;align-items:stretch;}
+.phone-prefix{background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:7px;padding:8px 10px;font-size:13px;color:var(--text-muted);white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.phone-input-wrap input{flex:1;}
+.upload-area{background:var(--royal-3);border:1px dashed var(--gold-dark);border-radius:9px;padding:1.25rem;text-align:center;cursor:pointer;transition:border-color .2s;}
+.upload-area:hover{border-color:var(--gold);background:rgba(201,168,76,0.04);}
+.upload-area p{font-size:12px;color:var(--text-muted);margin-top:5px;}
+.upload-area .hint{font-size:10px;color:var(--text-dim);margin-top:2px;}
+.img-preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px;}
+.img-thumb-wrap{position:relative;}
+.img-thumb{width:100%;aspect-ratio:1;border-radius:7px;object-fit:cover;border:0.5px solid var(--royal-5);}
+.img-remove{position:absolute;top:-5px;right:-5px;width:17px;height:17px;border-radius:50%;background:var(--gold-dark);border:none;color:var(--royal);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.spec-inputs{background:var(--royal-3);border:0.5px solid var(--royal-5);border-radius:9px;padding:12px;margin-bottom:11px;}
+.spec-inputs-title{font-size:12px;color:var(--gold);margin-bottom:10px;font-weight:500;}
+.footer{background:var(--royal-2);border-top:0.5px solid var(--royal-4);padding:1.5rem 1.25rem;text-align:center;}
+.footer-logo{font-size:17px;font-weight:500;color:var(--gold);margin-bottom:7px;}
+.footer-links{display:flex;justify-content:center;gap:1.5rem;margin-top:8px;flex-wrap:wrap;}
+.footer-link{font-size:12px;color:var(--text-muted);cursor:pointer;}
+.footer-link:hover{color:var(--gold);}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--royal-3);border:0.5px solid var(--gold-dark);border-radius:10px;padding:12px 20px;font-size:13px;color:var(--text-main);z-index:999;display:none;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.5);white-space:nowrap;}
+.toast.show{display:flex;}
+
+/* auto-image watermark badge */
+.auto-img-badge{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,0.55);color:var(--text-muted);font-size:9px;padding:2px 7px;border-radius:10px;z-index:2;backdrop-filter:blur(4px);}
+</style>
+
+<div class="app" id="app">
+  <nav class="nav">
+    <div class="logo" onclick="goHome()">
+      <div class="logo-mark">♛</div>
+      <div><div class="logo-text">سوق الملكي</div><div class="logo-sub">Royal Souq</div></div>
+    </div>
+    <div class="nav-search">
+      <i class="ti ti-search" style="font-size:14px;color:var(--text-dim);" aria-hidden="true"></i>
+      <input type="text" placeholder="ابحث... / Search..." id="searchInput"/>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-ghost" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="btn-ghost" onclick="openModal('login')"><i class="ti ti-user" aria-hidden="true"></i> دخول</button>
+      <button class="btn-gold" onclick="openModal('sell')"><i class="ti ti-plus" aria-hidden="true"></i> أضف إعلان</button>
+    </div>
+  </nav>
+
+  <div class="page active" id="homePage">
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <div style="position:relative;z-index:1;max-width:580px;margin:0 auto;">
+        <div class="hero-badge"><span>♛</span> السوق الفلسطيني الأفخم</div>
+        <h1>بع واشترِ <em>كل شيء</em><br/>بأسلوب ملكي</h1>
+        <p>من الإلكترونيات إلى العقارات — سوق شامل راقٍ لكل ما تحتاجه</p>
+        <div class="hero-btns">
+          <button class="hero-btn-main" onclick="openModal('sell')">♛ أضف إعلانك الآن</button>
+          <button class="hero-btn-sec" onclick="document.getElementById('prodsSection').scrollIntoView({behavior:'smooth'})">تصفح الإعلانات ↓</button>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hero-stat-num" id="statCount">0</div><div class="hero-stat-label">إعلان نشط</div></div>
+          <div><div class="hero-stat-num">8,200+</div><div class="hero-stat-label">مستخدم</div></div>
+          <div><div class="hero-stat-num">8</div><div class="hero-stat-label">فئة</div></div>
+          <div><div class="hero-stat-num">مجاني</div><div class="hero-stat-label">Free</div></div>
+        </div>
+      </div>
+      <div class="hero-wave"></div>
+    </div>
+    <div class="gold-divider"></div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterCat('all',this)">الكل</button>
+      <button class="tab" onclick="filterCat('cars',this)">🚗 سيارات</button>
+      <button class="tab" onclick="filterCat('electronics',this)">📱 إلكترونيات</button>
+      <button class="tab" onclick="filterCat('realestate',this)">🏠 عقارات</button>
+      <button class="tab" onclick="filterCat('fashion',this)">👗 ملابس</button>
+      <button class="tab" onclick="filterCat('furniture',this)">🛋️ أثاث</button>
+      <button class="tab" onclick="filterCat('jobs',this)">💼 وظائف</button>
+      <button class="tab" onclick="filterCat('services',this)">🎨 خدمات</button>
+    </div>
+    <div class="section section-alt">
+      <div class="section-header"><div class="section-title"><span>♛</span> الفئات · Categories</div></div>
+      <div class="cats-grid">
+        <div class="cat-card" onclick="filterCat('cars',null)"><div class="cat-icon"><i class="ti ti-car" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">سيارات</div><div class="cat-name-en">Cars</div><div class="cat-count" id="cnt-cars">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('electronics',null)"><div class="cat-icon"><i class="ti ti-device-laptop" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">إلكترونيات</div><div class="cat-name-en">Electronics</div><div class="cat-count" id="cnt-electronics">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('realestate',null)"><div class="cat-icon"><i class="ti ti-building" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">عقارات</div><div class="cat-name-en">Real Estate</div><div class="cat-count" id="cnt-realestate">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('fashion',null)"><div class="cat-icon"><i class="ti ti-shirt" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">ملابس</div><div class="cat-name-en">Fashion</div><div class="cat-count" id="cnt-fashion">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('furniture',null)"><div class="cat-icon"><i class="ti ti-armchair" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">أثاث</div><div class="cat-name-en">Furniture</div><div class="cat-count" id="cnt-furniture">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('jobs',null)"><div class="cat-icon"><i class="ti ti-briefcase" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">وظائف</div><div class="cat-name-en">Jobs</div><div class="cat-count" id="cnt-jobs">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('services',null)"><div class="cat-icon"><i class="ti ti-tools" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">خدمات</div><div class="cat-name-en">Services</div><div class="cat-count" id="cnt-services">0 إعلان</div></div>
+        <div class="cat-card" onclick="filterCat('all',null)"><div class="cat-icon"><i class="ti ti-grid-dots" style="font-size:20px;color:var(--gold);" aria-hidden="true"></i></div><div class="cat-name">الكل</div><div class="cat-name-en">All</div><div class="cat-count">كل الفئات</div></div>
+      </div>
+    </div>
+    <div class="gold-divider"></div>
+    <div class="section" id="prodsSection">
+      <div class="section-header">
+        <div class="section-title" id="prodTitle"><span>♛</span> أحدث الإعلانات</div>
+        <button class="see-all" onclick="filterCat('all',document.querySelectorAll('.tab')[0])">عرض الكل</button>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+    <div class="section section-alt">
+      <div class="sell-banner">
+        <div class="sell-text"><h3>♛ لديك شيء تبيعه؟</h3><p>أضف إعلانك مجاناً مع صور وتواصل مباشر عبر واتساب</p></div>
+        <button class="btn-gold" onclick="openModal('sell')" style="padding:10px 24px;font-size:13px;">أضف إعلان مجاني</button>
+      </div>
+    </div>
+    <footer class="footer">
+      <div class="footer-logo">♛ سوق الملكي · Royal Souq</div>
+      <div style="font-size:11px;color:var(--text-dim);">© 2024 — السوق الإلكتروني الفلسطيني الأفخم</div>
+      <div class="footer-links"><span class="footer-link">من نحن</span><span class="footer-link">الخصوصية</span><span class="footer-link">اتصل بنا</span><span class="footer-link">About</span></div>
+    </footer>
+  </div>
+
+  <div class="page" id="detailPage">
+    <button class="back-btn" onclick="goHome()"><i class="ti ti-arrow-right" aria-hidden="true"></i> الرئيسية · Back</button>
+    <div class="detail-layout" id="detailLayout"></div>
+  </div>
+</div>
+
+<!-- SELL MODAL -->
+<div class="modal-overlay" id="sellModal">
+  <div style="display:flex;align-items:center;justify-content:center;width:100%;padding:1rem;">
+    <div class="modal">
+      <button class="modal-close-btn" onclick="closeModal('sellModal')"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <div class="modal-title">♛ أضف إعلانك · Post Listing</div>
+      <div class="form-group">
+        <label>الفئة · Category <span class="req">*</span></label>
+        <select id="sellCat" onchange="renderSpecInputs()">
+          <option value="cars">سيارات · Cars</option>
+          <option value="electronics">إلكترونيات · Electronics</option>
+          <option value="realestate">عقارات · Real Estate</option>
+          <option value="fashion">ملابس · Fashion</option>
+          <option value="furniture">أثاث · Furniture</option>
+          <option value="jobs">وظائف · Jobs</option>
+          <option value="services">خدمات · Services</option>
+          <option value="other">أخرى · Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>عنوان الإعلان · Title <span class="req">*</span></label>
+        <input type="text" id="sellTitle" placeholder="مثال: تويوتا كامري 2022..."/>
+        <div class="err-msg" id="err-title">يرجى كتابة عنوان للإعلان</div>
+      </div>
+      <div class="form-group">
+        <label>الوصف · Description</label>
+        <textarea id="sellDesc" placeholder="اكتب تفاصيل المنتج..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>السعر (₪) <span class="req">*</span></label>
+          <input type="number" id="sellPrice" placeholder="0" min="0"/>
+          <div class="err-msg" id="err-price">يرجى إدخال السعر</div>
+        </div>
+        <div class="form-group">
+          <label>المدينة <span class="req">*</span></label>
+          <input type="text" id="sellCity" placeholder="رام الله..."/>
+          <div class="err-msg" id="err-city">يرجى كتابة المدينة</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف (واتساب) <span class="req">*</span></label>
+        <div class="phone-input-wrap">
+          <div class="phone-prefix">🇵🇸 +970</div>
+          <input type="tel" id="sellPhone" placeholder="599123456" maxlength="15" oninput="this.value=this.value.replace(/[^0-9]/g,'')"/>
+        </div>
+        <div class="err-msg" id="err-phone">رقم الهاتف يجب أن يكون 9 أرقام على الأقل</div>
+      </div>
+      <div class="form-group">
+        <label>الحالة <span class="req">*</span></label>
+        <select id="sellCond"><option value="new">جديد · New</option><option value="used">مستعمل · Used</option></select>
+      </div>
+      <div id="specInputsContainer"></div>
+      <div class="form-group">
+        <label>الصور · Photos <span style="color:var(--text-dim);font-size:10px;">(اختياري — حتى 6 صور)</span></label>
+        <div class="upload-area" onclick="document.getElementById('imgInput').click()" id="uploadArea">
+          <i class="ti ti-camera" style="font-size:26px;color:var(--gold-dark);" aria-hidden="true"></i>
+          <p>اضغط لإضافة صور · Click to upload</p>
+          <div class="hint">بدون صور؟ سنضيف صورة توضيحية تلقائياً ✨</div>
+        </div>
+        <input type="file" id="imgInput" multiple accept="image/*" style="display:none;" onchange="handleImages(this)"/>
+        <div class="img-preview-grid" id="previewGrid"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;"><span style="color:var(--error);">*</span> حقول إلزامية</div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal('sellModal')">إلغاء</button>
+        <button class="btn-gold" onclick="postListing()" style="padding:7px 20px;">♛ نشر الإعلان</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div style="display:flex;align-items:center;justify-content:center;width:100%;padding:1rem;">
+    <div class="modal" style="max-width:340px;">
+      <button class="modal-close-btn" onclick="closeModal('loginModal')"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <div class="modal-title">♛ تسجيل الدخول</div>
+      <div class="form-group"><label>البريد · Email</label><input type="email" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>كلمة المرور</label><input type="password" placeholder="••••••••"/></div>
+      <div style="margin-top:1rem;display:flex;flex-direction:column;gap:7px;">
+        <button class="btn-gold" style="width:100%;padding:9px;justify-content:center;" onclick="closeModal('loginModal')">دخول · Login</button>
+        <button class="btn-ghost" style="width:100%;padding:9px;text-align:center;" onclick="closeModal('loginModal')">إنشاء حساب · Register</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span>✓</span><span id="toastMsg"></span></div>
+
+<script>
+const catEmojis={cars:'🚗',electronics:'📱',realestate:'🏠',fashion:'👗',furniture:'🛋️',jobs:'💼',services:'🎨',other:'📦'};
+const catNames={cars:'سيارات',electronics:'إلكترونيات',realestate:'عقارات',fashion:'ملابس',furniture:'أثاث',jobs:'وظائف',services:'خدمات',other:'أخرى'};
+
+// ===== SMART AUTO-IMAGE ENGINE =====
+// Draws a branded canvas image based on category + specs
+function drawAutoImage(canvas, p) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.offsetWidth || 400;
+  const h = canvas.height = canvas.offsetHeight || 300;
+
+  // Background gradient per category
+  const gradients = {
+    cars:       ['#1a1200','#2a1e00','#8A6A1E'],
+    electronics:['#0a0a1a','#141428','#1e2860'],
+    realestate: ['#0a1a10','#142414','#1e5030'],
+    fashion:    ['#1a0a14','#28101e','#602040'],
+    furniture:  ['#1a1008','#28180c','#5c3a14'],
+    jobs:       ['#0e0e0e','#1a1a1a','#3a3a3a'],
+    services:   ['#0a1020','#101828','#204060'],
+    other:      ['#121212','#1e1e1e','#333333'],
+  };
+  const g = gradients[p.cat] || gradients.other;
+  const bg = ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0, g[0]); bg.addColorStop(0.5, g[1]); bg.addColorStop(1, g[2]);
+  ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+
+  // Subtle circle pattern
+  ctx.save();
+  for(let i=0;i<4;i++){
+    const r = 40+i*35;
+    ctx.beginPath();
+    ctx.arc(w*0.75, h*0.3, r, 0, Math.PI*2);
+    ctx.strokeStyle='rgba(201,168,76,0.06)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Main icon (big emoji)
+  const icons = {
+    cars: p.specs && p.specs.fuel && p.specs.fuel.includes('Diesel') ? '🚙' :
+          p.specs && p.specs.brand && p.specs.brand.includes('Mercedes') ? '🏎️' :
+          p.specs && p.specs.brand && p.specs.brand.includes('Kia') ? '🚙' : '🚗',
+    electronics: p.specs && p.specs.devtype && p.specs.devtype.includes('Laptop') ? '💻' :
+                 p.specs && p.specs.devtype && p.specs.devtype.includes('TV') ? '📺' :
+                 p.specs && p.specs.devtype && p.specs.devtype.includes('Tablet') ? '📱' : '📱',
+    realestate: p.specs && p.specs.proptype && p.specs.proptype.includes('أرض') ? '🌍' :
+                p.specs && p.specs.proptype && p.specs.proptype.includes('Villa') ? '🏡' : '🏠',
+    fashion: p.specs && p.specs.type && p.specs.type.includes('Men') ? '👔' : '👗',
+    furniture: p.specs && p.specs.type && p.specs.type.includes('Bedroom') ? '🛏️' :
+               p.specs && p.specs.type && p.specs.type.includes('Kitchen') ? '🍳' : '🛋️',
+    jobs: '💼', services: '🎨', other: '📦'
+  };
+  const icon = icons[p.cat] || '📦';
+  ctx.font = `${Math.min(w,h)*0.28}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(icon, w/2, h*0.42);
+
+  // Brand/Model line
+  let topLine = '';
+  if(p.cat==='cars' && p.specs){
+    const brand = (p.specs.brand||'').split('·')[0].trim();
+    const year = p.specs.year||'';
+    const fuel = (p.specs.fuel||'').split('·')[0].trim();
+    topLine = [brand, year, fuel].filter(Boolean).join(' · ');
+  } else if(p.cat==='electronics' && p.specs){
+    const brand = (p.specs.brand||'').split('·')[0].trim();
+    const storage = p.specs.storage||'';
+    const ram = p.specs.ram||'';
+    topLine = [brand, storage, ram ? ram+' RAM':''].filter(Boolean).join(' · ');
+  } else if(p.cat==='realestate' && p.specs){
+    const type = (p.specs.proptype||'').split('·')[0].trim();
+    const area = p.specs.area ? p.specs.area+'m²' : '';
+    const rooms = p.specs.rooms ? p.specs.rooms+' غرف' : '';
+    topLine = [type, area, rooms].filter(Boolean).join(' · ');
+  } else if(p.cat==='fashion' && p.specs){
+    const brand = p.specs.brand||'';
+    const size = p.specs.size||'';
+    const mat = (p.specs.material||'').split('·')[0].trim();
+    topLine = [brand, size, mat].filter(Boolean).join(' · ');
+  } else if(p.cat==='furniture' && p.specs){
+    const type = (p.specs.type||'').split('·')[0].trim();
+    const mat = (p.specs.material||'').split('·')[0].trim();
+    topLine = [type, mat].filter(Boolean).join(' · ');
+  }
+
+  if(topLine){
+    ctx.font = `500 ${Math.max(11, w*0.03)}px sans-serif`;
+    ctx.fillStyle = '#E8C97A';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(topLine, w/2, h*0.76);
+  }
+
+  // Title line
+  ctx.font = `${Math.max(13,w*0.038)}px sans-serif`;
+  ctx.fillStyle = '#F0E6C8';
+  ctx.textAlign = 'center';
+  const shortTitle = p.title.length > 28 ? p.title.substring(0,26)+'…' : p.title;
+  ctx.fillText(shortTitle, w/2, h*0.86);
+
+  // Gold bottom bar
+  const bar = ctx.createLinearGradient(0,0,w,0);
+  bar.addColorStop(0,'transparent'); bar.addColorStop(0.5,'#C9A84C'); bar.addColorStop(1,'transparent');
+  ctx.fillStyle = bar;
+  ctx.fillRect(0, h-3, w, 3);
+
+  // Watermark
+  ctx.font = `${Math.max(9,w*0.022)}px sans-serif`;
+  ctx.fillStyle = 'rgba(201,168,76,0.35)';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('سوق الملكي ♛', w-10, h-10);
+}
+
+// ===== RENDER PRODUCT CARD IMAGE =====
+function renderCardImage(p, containerId) {
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  if(p.img){
+    container.innerHTML = `<img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;"/>
+      <div class="prod-badge-pos ${p.condition==='new'?'badge-new':'badge-used'}">${p.condition==='new'?'جديد':'مستعمل'}</div>`;
+  } else {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText='width:100%;height:100%;display:block;';
+    container.appendChild(canvas);
+    container.insertAdjacentHTML('beforeend',`<div class="prod-badge-pos ${p.condition==='new'?'badge-new':'badge-used'}">${p.condition==='new'?'جديد':'مستعمل'}</div><div class="auto-img-badge">صورة توضيحية</div>`);
+    setTimeout(()=>drawAutoImage(canvas,p),50);
+  }
+}
+
+// ===== RENDER DETAIL IMAGE =====
+function renderDetailImage(p, containerId) {
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  if(p.img){
+    container.innerHTML = `<img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;"/>`;
+  } else {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText='width:100%;height:100%;display:block;';
+    container.appendChild(canvas);
+    container.insertAdjacentHTML('beforeend',`<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.55);color:var(--text-muted);font-size:10px;padding:3px 9px;border-radius:10px;backdrop-filter:blur(4px);">صورة توضيحية تلقائية</div>`);
+    container.style.position='relative';
+    setTimeout(()=>drawAutoImage(canvas,p),80);
+  }
+}
+
+// ===== SPECS DEFINITIONS =====
+const catSpecs={
+  cars:{title:'مواصفات السيارة · Car Specs',fields:[
+    {id:'brand',label:'الماركة · Brand',type:'select',options:['تويوتا · Toyota','هوندا · Honda','كيا · Kia','هيونداي · Hyundai','مرسيدس · Mercedes','بي إم دبليو · BMW','أودي · Audi','فولكس · Volkswagen','نيسان · Nissan','فورد · Ford','ميتسوبيشي · Mitsubishi','سوزوكي · Suzuki']},
+    {id:'origin',label:'المنشأ · Origin',type:'select',options:['كوري · Korean','ألماني · German','ياباني · Japanese','أمريكي · American','صيني · Chinese','أوروبي · European']},
+    {id:'year',label:'سنة الصنع · Year',type:'select',options:['2024','2023','2022','2021','2020','2019','2018','2017','2016','2015','2014','2013','2012','2010 أو أقدم']},
+    {id:'fuel',label:'نوع الوقود · Fuel',type:'select',options:['بنزين · Petrol','ديزل · Diesel','هجين · Hybrid','كهربائي · Electric','غاز · Gas']},
+    {id:'transmission',label:'ناقل الحركة',type:'select',options:['أوتوماتيك · Automatic','يدوي · Manual']},
+    {id:'km',label:'الكيلومترات · Mileage',type:'text',placeholder:'مثال: 85,000 km'},
+    {id:'color',label:'اللون · Color',type:'text',placeholder:'مثال: أبيض لؤلؤي'},
+    {id:'engine',label:'المحرك · Engine',type:'text',placeholder:'مثال: 2.0L'},
+  ]},
+  electronics:{title:'مواصفات الجهاز · Device Specs',fields:[
+    {id:'brand',label:'الماركة · Brand',type:'select',options:['آبل · Apple','سامسونج · Samsung','شاومي · Xiaomi','هواوي · Huawei','أوبو · OPPO','ديل · Dell','HP','لينوفو · Lenovo','سوني · Sony','LG','أيسر · Acer','آسوس · Asus']},
+    {id:'devtype',label:'نوع الجهاز · Type',type:'select',options:['هاتف ذكي · Smartphone','لابتوب · Laptop','تابلت · Tablet','تلفاز · TV','كاميرا · Camera','سماعات · Headphones','ساعة ذكية · Smartwatch','أخرى']},
+    {id:'storage',label:'التخزين · Storage',type:'select',options:['32GB','64GB','128GB','256GB','512GB','1TB','أخرى']},
+    {id:'ram',label:'الرام · RAM',type:'select',options:['2GB','4GB','6GB','8GB','12GB','16GB','32GB','أخرى']},
+    {id:'color',label:'اللون · Color',type:'text',placeholder:'مثال: أسود / Black'},
+    {id:'warranty',label:'الضمان · Warranty',type:'select',options:['بدون ضمان','3 أشهر','6 أشهر','سنة','سنتان']},
+  ]},
+  realestate:{title:'مواصفات العقار · Property Specs',fields:[
+    {id:'proptype',label:'نوع العقار · Type',type:'select',options:['شقة · Apartment','بيت · House','فيلا · Villa','أرض · Land','محل تجاري · Shop','مكتب · Office','مستودع · Warehouse']},
+    {id:'purpose',label:'الغرض · Purpose',type:'select',options:['للبيع · For Sale','للإيجار · For Rent','للاستثمار · Investment']},
+    {id:'area',label:'المساحة · Area (m²)',type:'text',placeholder:'مثال: 120'},
+    {id:'rooms',label:'عدد الغرف · Rooms',type:'select',options:['استوديو','1','2','3','4','5','6+']},
+    {id:'floor',label:'الطابق · Floor',type:'select',options:['أرضي · Ground','1','2','3','4','5','أعلى']},
+    {id:'furnished',label:'مفروش · Furnished',type:'select',options:['غير مفروش','مفروش · Furnished','نص مفروش']},
+    {id:'age',label:'عمر البناء · Age',type:'select',options:['جديد · New','1-5 سنوات','6-10 سنوات','11-20 سنة','أكثر من 20']},
+  ]},
+  fashion:{title:'مواصفات الملابس · Fashion Specs',fields:[
+    {id:'type',label:'النوع · Type',type:'select',options:['رجالي · Men','نسائي · Women','أطفال · Kids','رياضي · Sport','رسمي · Formal']},
+    {id:'size',label:'المقاس · Size',type:'select',options:['XS','S','M','L','XL','XXL','3XL','أخرى']},
+    {id:'brand',label:'الماركة · Brand',type:'text',placeholder:'مثال: Zara'},
+    {id:'color',label:'اللون · Color',type:'text',placeholder:'مثال: أزرق'},
+    {id:'material',label:'الخامة · Material',type:'select',options:['قطن · Cotton','بوليستر · Polyester','حرير · Silk','صوف · Wool','كتان · Linen','جلد · Leather','أخرى']},
+  ]},
+  furniture:{title:'مواصفات الأثاث · Furniture Specs',fields:[
+    {id:'type',label:'النوع · Type',type:'select',options:['غرفة نوم · Bedroom','صالون · Living Room','مطبخ · Kitchen','غرفة طعام · Dining','مكتب · Office','حديقة · Outdoor']},
+    {id:'material',label:'الخامة · Material',type:'select',options:['خشب طبيعي · Solid Wood','MDF','معدن · Metal','زجاج · Glass','قماش · Fabric','جلد · Leather','أخرى']},
+    {id:'color',label:'اللون · Color',type:'text',placeholder:'مثال: بيج / Beige'},
+    {id:'brand',label:'الماركة · Brand',type:'text',placeholder:'مثال: IKEA'},
+    {id:'dimensions',label:'الأبعاد · Dimensions',type:'text',placeholder:'مثال: 200×90×75 سم'},
+  ]},
+  jobs:{title:'تفاصيل الوظيفة · Job Details',fields:[
+    {id:'type',label:'نوع العمل · Job Type',type:'select',options:['دوام كامل · Full Time','دوام جزئي · Part Time','عن بعد · Remote','عقد · Contract','تدريب · Internship']},
+    {id:'field',label:'المجال · Field',type:'select',options:['تقنية · Tech','تسويق · Marketing','مبيعات · Sales','محاسبة · Accounting','هندسة · Engineering','طب · Medical','تعليم · Education','قانون · Legal','أخرى']},
+    {id:'experience',label:'الخبرة · Experience',type:'select',options:['بدون خبرة','سنة فأقل','2-3 سنوات','4-6 سنوات','7+ سنوات']},
+    {id:'salary',label:'الراتب · Salary',type:'text',placeholder:'مثال: 3000-4000 ₪ / شهر'},
+  ]},
+  services:{title:'تفاصيل الخدمة · Service Details',fields:[
+    {id:'type',label:'نوع الخدمة · Type',type:'select',options:['تصميم · Design','برمجة · Development','تعليم · Teaching','صيانة · Maintenance','نظافة · Cleaning','شحن · Delivery','استشارات · Consulting','أخرى']},
+    {id:'delivery',label:'طريقة التنفيذ',type:'select',options:['حضوري · In Person','عن بعد · Remote','كلاهما · Both']},
+    {id:'duration',label:'مدة التنفيذ',type:'text',placeholder:'مثال: 3 أيام'},
+  ]},
+  other:{title:'مواصفات إضافية',fields:[
+    {id:'brand',label:'الماركة / المصدر',type:'text',placeholder:'اختياري'},
+    {id:'color',label:'اللون · Color',type:'text',placeholder:'اختياري'},
+    {id:'dimensions',label:'الحجم / الوزن',type:'text',placeholder:'اختياري'},
+  ]}
+};
+
+let allProducts=[], currentCat='all', uploadedImages=[];
+
+function updateCounts(){
+  ['cars','electronics','realestate','fashion','furniture','jobs','services'].forEach(c=>{
+    const el=document.getElementById('cnt-'+c);
+    if(el)el.textContent=allProducts.filter(p=>p.cat===c).length+' إعلان';
+  });
+  const el=document.getElementById('statCount');
+  if(el)el.textContent=allProducts.length;
+}
+
+function renderProducts(cat){
+  const grid=document.getElementById('productsGrid');
+  const items=cat==='all'?[...allProducts]:allProducts.filter(p=>p.cat===cat);
+  if(!items.length){
+    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">♛</div><p>${cat==='all'?'لا توجد إعلانات حتى الآن — كن أول من يضيف إعلاناً!':'لا توجد إعلانات في هذه الفئة حتى الآن'}</p><button class="btn-gold" onclick="openModal('sell')" style="margin:0 auto;padding:9px 22px;"><i class="ti ti-plus" aria-hidden="true"></i> أضف أول إعلان</button></div>`;
+    return;
+  }
+  grid.innerHTML=items.map(p=>`
+    <div class="prod-card" onclick="openProduct(${p.id})">
+      <div class="prod-img" id="card-img-${p.id}"></div>
+      <div class="prod-body">
+        <div class="prod-title">${p.title}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <div class="prod-price">₪${Number(p.price).toLocaleString()} <span>ILS</span></div>
+          <button class="fav-btn" onclick="event.stopPropagation()"><i class="ti ti-heart" aria-hidden="true"></i></button>
+        </div>
+        <div class="prod-meta"><div class="prod-loc"><i class="ti ti-map-pin" style="font-size:11px;" aria-hidden="true"></i>${p.city}</div></div>
+      </div>
+    </div>`).join('');
+  // Draw images after DOM is ready
+  setTimeout(()=>items.forEach(p=>renderCardImage(p,'card-img-'+p.id)),30);
+}
+
+function openProduct(id){
+  const p=allProducts.find(x=>x.id===id);
+  if(!p)return;
+  const specs=catSpecs[p.cat];
+  const specRows=specs&&p.specs?Object.entries(p.specs).map(([k,v])=>{
+    const field=specs.fields.find(f=>f.id===k);
+    const label=field?field.label:k;
+    return v&&v!==''&&v!=='اختر...'?`<div class="spec-row"><span class="spec-label">${label}</span><span class="spec-val">${v}</span></div>`:'';
+  }).join(''):'';
+
+  // WhatsApp link — opens chat with seller's number
+  const waNumber = '970' + p.phone.replace(/\D/g,'');
+  const waMsg = encodeURIComponent(`مرحباً، رأيت إعلانك على سوق الملكي: "${p.title}" — هل هو متاح؟`);
+  const waLink = `https://wa.me/${waNumber}?text=${waMsg}`;
+
+  document.getElementById('detailLayout').innerHTML=`
+    <div class="detail-gallery">
+      <div class="main-img" id="detail-main-img-${p.id}" style="position:relative;"></div>
+      <div class="thumb-row">
+        <div class="thumb active" id="detail-thumb-${p.id}"></div>
+      </div>
+    </div>
+    <div class="detail-info">
+      <span class="detail-cat-badge">${p.emoji} ${catNames[p.cat]||'أخرى'}</span>
+      <div>
+        <div class="detail-title">${p.title}</div>
+      </div>
+      <div class="detail-price">₪${Number(p.price).toLocaleString()} <span>ILS</span></div>
+      <div class="detail-meta-row">
+        <div class="meta-chip"><i class="ti ti-map-pin" style="font-size:13px;" aria-hidden="true"></i>${p.city}</div>
+        <div class="meta-chip"><i class="ti ti-tag" style="font-size:13px;" aria-hidden="true"></i>${p.condition==='new'?'جديد · New':'مستعمل · Used'}</div>
+        <div class="meta-chip"><i class="ti ti-clock" style="font-size:13px;" aria-hidden="true"></i>للتو</div>
+      </div>
+      ${p.desc?`<div class="detail-desc">${p.desc}</div>`:''}
+      ${specRows?`<div class="specs-box"><div class="specs-title"><i class="ti ti-list-check" style="font-size:15px;" aria-hidden="true"></i>${specs.title}</div>${specRows}</div>`:''}
+      <div class="seller-box">
+        <div class="seller-top">
+          <div class="seller-avatar">${(p.seller||'؟').charAt(0)}</div>
+          <div style="flex:1;">
+            <div class="seller-name">${p.seller||'مجهول'}</div>
+            <div class="seller-since">عضو منذ ${p.sellerSince||'2024'}</div>
+          </div>
+          <div style="font-size:12px;color:var(--gold);">★ 5.0</div>
+        </div>
+        <div class="phone-display">
+          <i class="ti ti-phone" style="font-size:14px;color:var(--gold);" aria-hidden="true"></i>
+          <span style="font-size:13px;color:var(--text-main);direction:ltr;font-weight:500;">+970 ${p.phone}</span>
+        </div>
+        <div class="contact-btns">
+          <a href="${waLink}" target="_blank" rel="noopener" style="flex:1;text-decoration:none;">
+            <button class="btn-whatsapp" style="width:100%;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              واتساب · WhatsApp
+            </button>
+          </a>
+          <button class="btn-call" onclick="window.location.href='tel:+970${p.phone.replace(/\D/g,'')}'" style="flex:1;">
+            <i class="ti ti-phone" style="font-size:13px;" aria-hidden="true"></i> اتصال · Call
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('homePage').classList.remove('active');
+  document.getElementById('detailPage').classList.add('active');
+  window.scrollTo(0,0);
+
+  // Draw auto image on detail page
+  setTimeout(()=>{
+    renderDetailImage(p, `detail-main-img-${p.id}`);
+    // thumb
+    const thumb=document.getElementById(`detail-thumb-${p.id}`);
+    if(thumb){
+      if(p.img){
+        thumb.innerHTML=`<img src="${p.img}" alt="" style="width:100%;height:100%;object-fit:cover;"/>`;
+      } else {
+        const tc=document.createElement('canvas');
+        tc.style.cssText='width:100%;height:100%;display:block;';
+        thumb.appendChild(tc);
+        setTimeout(()=>drawAutoImage(tc,p),100);
+      }
+    }
+  },60);
+}
+
+function goHome(){
+  document.getElementById('detailPage').classList.remove('active');
+  document.getElementById('homePage').classList.add('active');
+}
+
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const titles={all:'أحدث الإعلانات',cars:'السيارات',electronics:'الإلكترونيات',realestate:'العقارات',fashion:'الملابس',furniture:'الأثاث',jobs:'الوظائف',services:'الخدمات'};
+  document.getElementById('prodTitle').innerHTML=`<span>♛</span> ${titles[cat]||titles.all}`;
+  renderProducts(cat);
+  document.getElementById('prodsSection').scrollIntoView({behavior:'smooth'});
+}
+
+function renderSpecInputs(){
+  const cat=document.getElementById('sellCat').value;
+  const specs=catSpecs[cat];
+  const container=document.getElementById('specInputsContainer');
+  if(!specs){container.innerHTML='';return;}
+  let html=`<div class="spec-inputs"><div class="spec-inputs-title"><i class="ti ti-list-check" style="font-size:14px;vertical-align:-2px;margin-left:4px;" aria-hidden="true"></i>${specs.title}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">`;
+  specs.fields.forEach(f=>{
+    html+=`<div class="form-group" style="margin-bottom:0;"><label>${f.label}</label>`;
+    if(f.type==='select'){
+      html+=`<select id="spec_${f.id}"><option value="">اختر...</option>${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    }else{
+      html+=`<input type="text" id="spec_${f.id}" placeholder="${f.placeholder||''}"/>`;
+    }
+    html+=`</div>`;
+  });
+  html+=`</div></div>`;
+  container.innerHTML=html;
+}
+
+function setError(fieldId,errId,show){
+  const f=document.getElementById(fieldId);
+  const e=document.getElementById(errId);
+  if(f){show?f.classList.add('error'):f.classList.remove('error');}
+  if(e){show?e.classList.add('show'):e.classList.remove('show');}
+}
+
+function handleImages(input){
+  Array.from(input.files).slice(0,6-uploadedImages.length).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{uploadedImages.push(e.target.result);renderPreviews();};
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+
+function renderPreviews(){
+  const grid=document.getElementById('previewGrid');
+  const area=document.getElementById('uploadArea');
+  if(grid)grid.innerHTML=uploadedImages.map((src,i)=>`
+    <div class="img-thumb-wrap">
+      <img src="${src}" class="img-thumb" alt="صورة ${i+1}"/>
+      <button class="img-remove" onclick="removeImg(${i})">✕</button>
+    </div>`).join('');
+  if(area)area.style.display=uploadedImages.length>=6?'none':'block';
+}
+
+function removeImg(idx){uploadedImages.splice(idx,1);renderPreviews();}
+
+function openModal(type){
+  uploadedImages=[];renderPreviews();
+  ['Title','Price','City','Phone'].forEach(f=>setError('sell'+f,'err-'+f.toLowerCase(),false));
+  if(type==='sell')renderSpecInputs();
+  document.getElementById(type==='sell'?'sellModal':'loginModal').classList.add('open');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function postListing(){
+  const title=document.getElementById('sellTitle').value.trim();
+  const price=document.getElementById('sellPrice').value;
+  const city=document.getElementById('sellCity').value.trim();
+  const phone=document.getElementById('sellPhone').value.trim();
+  const cat=document.getElementById('sellCat').value;
+  const cond=document.getElementById('sellCond').value;
+  const desc=document.getElementById('sellDesc').value.trim();
+
+  let valid=true;
+  setError('sellTitle','err-title',!title); if(!title)valid=false;
+  setError('sellPrice','err-price',!price||Number(price)<0); if(!price)valid=false;
+  setError('sellCity','err-city',!city); if(!city)valid=false;
+  const phoneOk=phone.replace(/\D/g,'').length>=9;
+  setError('sellPhone','err-phone',!phoneOk); if(!phoneOk)valid=false;
+  if(!valid)return;
+
+  const specs=catSpecs[cat];
+  const collectedSpecs={};
+  if(specs)specs.fields.forEach(f=>{const el=document.getElementById('spec_'+f.id);if(el&&el.value&&el.value!=='اختر...')collectedSpecs[f.id]=el.value;});
+
+  const newItem={
+    id:Date.now(),title,price:Number(price),city,cat,condition:cond,
+    emoji:catEmojis[cat]||'📦',desc:desc||'',
+    img:uploadedImages[0]||null,
+    phone:phone.replace(/\D/g,''),
+    seller:'أنت',sellerSince:'2024',specs:collectedSpecs
+  };
+  allProducts.unshift(newItem);
+  closeModal('sellModal');
+  ['sellTitle','sellPrice','sellCity','sellPhone','sellDesc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  updateCounts();
+  goHome();
+  document.querySelectorAll('.tab')[0].classList.add('active');
+  filterCat('all',document.querySelectorAll('.tab')[0]);
+  showToast('✓ تم نشر إعلانك بنجاح!');
+}
+
+function toggleLang(){const b=document.getElementById('langBtn');b.textContent=b.textContent==='EN'?'عربي':'EN';}
+
+document.getElementById('searchInput').addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  if(!q){renderProducts(currentCat);return;}
+  const filtered=allProducts.filter(p=>p.title.toLowerCase().includes(q)||p.city.toLowerCase().includes(q));
+  const grid=document.getElementById('productsGrid');
+  if(!filtered.length){grid.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div><p>لا توجد نتائج لـ "${this.value}"</p></div>`;return;}
+  grid.innerHTML=filtered.map(p=>`
+    <div class="prod-card" onclick="openProduct(${p.id})">
+      <div class="prod-img" id="card-img-${p.id}"></div>
+      <div class="prod-body">
+        <div class="prod-title">${p.title}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <div class="prod-price">₪${Number(p.price).toLocaleString()} <span>ILS</span></div>
+          <button class="fav-btn" onclick="event.stopPropagation()"><i class="ti ti-heart" aria-hidden="true"></i></button>
+        </div>
+        <div class="prod-meta"><div class="prod-loc"><i class="ti ti-map-pin" style="font-size:11px;" aria-hidden="true"></i>${p.city}</div></div>
+      </div>
+    </div>`).join('');
+  setTimeout(()=>filtered.forEach(p=>renderCardImage(p,'card-img-'+p.id)),30);
+});
+
+updateCounts();
+renderProducts('all');
+renderSpecInputs();
+</script>
